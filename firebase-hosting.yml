@@ -1,0 +1,47 @@
+name: Deploy Jhoomzy app to Firebase Hosting
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App to deploy
+        required: true
+        type: choice
+        options:
+          - rider
+          - captain
+  push:
+    branches: [ main ]
+    paths:
+      - 'rider/**'
+      - 'captain/**'
+      - '.github/workflows/firebase-hosting.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select app directory
+        id: app
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            APP="${{ inputs.app }}"
+          else
+            APP="rider"
+            if git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | grep -q '^captain/'; then APP="captain"; fi
+          fi
+          echo "dir=$APP" >> "$GITHUB_OUTPUT"
+          echo "site=jhoomzy-${APP}" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: jhoomzy-9601d
+          channelId: live
+          entryPoint: ${{ steps.app.outputs.dir }}
