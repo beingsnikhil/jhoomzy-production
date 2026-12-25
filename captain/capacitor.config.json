@@ -1,0 +1,23 @@
+{
+	"appId": "com.jhoomzy.captain",
+	"appName": "Jhoomzy Captain",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "https"
+	},
+	"plugins": {
+		"LocalNotifications": {
+			"smallIcon": "ic_launcher",
+			"iconColor": "#0F6B63",
+			"sound": "beep.wav"
+		},
+		"GoogleAuth": {
+			"scopes": [
+				"profile",
+				"email"
+			],
+			"forceCodeForRefreshToken": true,
+			"serverClientId": "242551217755-0r5ap7k6kljj7eq4npqb5aqm54pejc6f.apps.googleusercontent.com"
+		}
+	}
+}
